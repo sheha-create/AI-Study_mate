@@ -1,0 +1,44 @@
+# ---------------------------------------------------------------------------
+# Secrets - NEVER commit API keys
+#   .env            real credentials (copy the shape from .env.example)
+#   .env.*          any local variant (.env.local, .env.backup, ...)
+#   secrets.toml    Streamlit's secret store
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Runtime storage (uploads, vectors, database, logs)
+storage/
+
+# Third-party tooling and installed skills (not project source)
+.agents/
+.taste-skill/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Build output
+dist/
+build/
+out/
