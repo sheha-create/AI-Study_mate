@@ -1,0 +1,1071 @@
+/* ==========================================================================
+   AI StudyMate — design system
+   One look for every page: the landing's dark workspace (deep navy ground,
+   violet action, gradient cards) is the global palette, module tabs sit at
+   the top of the one screen. Type: Plus Jakarta Sans.
+   Tokens live on :root, so Home and every module page render identically.
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+
+:root {
+  --bg: #07080f;
+  --card: #10121f;
+  --fg: #f2f3fb;
+  --mut: #a4a8c4;
+  --tab-ink: #cdd1ef;
+  --line: #23263f;
+  --pri: #9a8cff;
+  --pri-2: #5b8cff;
+  --on: #0b0b1a;
+  --soft: #1a1c36;
+  --hl: #c8ff5e;
+  --ok: #6fd69b;
+  --bad: #ff9b92;
+  --btn-shadow: 0 8px 28px #7c6cff55;
+  --btn-shadow-hi: 0 12px 32px #7c6cff80;
+  --card-shadow: none;
+  --grad: linear-gradient(160deg, #171a30, #0d0f1c);
+  --r: 10px;
+  --r-card: 12px;
+  --r-lg: 16px;
+  color-scheme: dark;
+}
+
+/* --------------------------------------------------------------------------
+   Base
+   -------------------------------------------------------------------------- */
+html,
+body,
+.stApp,
+button,
+input,
+textarea,
+select {
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif !important;
+}
+
+body,
+.stApp {
+  background:
+    radial-gradient(620px circle at 72% 18%, #6f5bff38, transparent 60%),
+    var(--bg);
+  color: var(--fg);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  color: var(--fg);
+}
+
+p {
+  color: inherit;
+}
+
+a {
+  color: var(--pri);
+}
+
+::selection {
+  background: var(--hl);
+}
+
+:focus-visible {
+  outline: 3px solid var(--pri);
+  outline-offset: 2px;
+}
+
+.stApp [data-testid="stMarkdownContainer"] {
+  color: var(--fg);
+}
+
+.stApp [data-testid="stMarkdownContainer"] a {
+  color: var(--pri);
+  font-weight: 600;
+}
+
+.stApp [data-testid="stCaptionContainer"] {
+  color: var(--mut);
+}
+
+.stApp [data-testid="stMarkdownContainer"] pre,
+.stApp [data-testid="stMarkdownContainer"] code {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--fg);
+}
+
+/* Main measure: 1180px, generous gutters — mirrors the reference `main`. */
+.stMainBlockContainer.block-container {
+  max-width: 1180px;
+  margin-inline: auto;
+  padding-top: 2.25rem;
+  padding-bottom: 5rem;
+  padding-left: clamp(16px, 4vw, 56px);
+  padding-right: clamp(16px, 4vw, 56px);
+}
+
+/* --------------------------------------------------------------------------
+   Sidebar — seamless rail on the same ground as the content (no divider,
+   no dark/light split). Module tabs live at the top, never here.
+   -------------------------------------------------------------------------- */
+[data-testid="stSidebar"] {
+  background: var(--bg);
+  border-right: 0;
+}
+
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"],
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] li {
+  color: var(--fg);
+}
+
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
+  color: var(--mut);
+}
+
+/* Brand + status row (top of the one screen) */
+.sm-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sm-brand {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 0;
+}
+
+.sm-brand-name {
+  color: var(--fg);
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.sm-topbar-status {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+[data-testid="stSidebarCollapseButton"] {
+  color: var(--mut);
+}
+
+/* --------------------------------------------------------------------------
+   Top tab bar — the one screen's module switcher (header area)
+   -------------------------------------------------------------------------- */
+.stApp [data-testid="stHeader"] {
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.stApp [data-testid="stToolbar"] {
+  gap: 8px;
+}
+
+/* The right-hand action group must hug its content (menu button) so the
+   tab strip gets every remaining pixel of the header. */
+[data-testid="stToolbar"] > div > div:last-child {
+  width: auto !important;
+  min-width: 0 !important;
+}
+
+/* Compact pill tabs — ink comes from --tab-ink so labels stay readable on
+   both the light workspace and the dark landing. Streamlit paints its own
+   near-black on the inner spans, so those are overridden explicitly. */
+a[data-testid="stTopNavLink"] {
+  color: var(--tab-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 7px 11px;
+  border-radius: 99px;
+  white-space: nowrap;
+  transition: background 0.18s, color 0.18s;
+}
+
+a[data-testid="stTopNavLink"] span {
+  font-size: 12.5px;
+  color: var(--tab-ink) !important;
+}
+
+a[data-testid="stTopNavLink"]:hover,
+a[data-testid="stTopNavLink"]:hover span {
+  color: var(--pri) !important;
+}
+
+/* transition/animation are disabled on the active pill: a running animation
+   outranks even !important declarations and swallows the background. */
+a[data-testid="stTopNavLink"][aria-current="page"] {
+  transition: none !important;
+  animation: none !important;
+  background: var(--pri) !important;
+  color: var(--on) !important;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+a[data-testid="stTopNavLink"][aria-current="page"]:hover {
+  background: var(--pri) !important;
+}
+
+a[data-testid="stTopNavLink"][aria-current="page"] span {
+  color: var(--on) !important;
+}
+
+/* Icon wrapper (emoji glyph is display:none inside it) collapses so all
+   eight tabs fit on one strip */
+a[data-testid="stTopNavLink"] > span:has([data-testid="stIconEmoji"]) {
+  display: none !important;
+}
+
+/* Overflow dropdown ("n more") reads as a tab, not chrome */
+.rc-overflow-item-rest,
+.rc-overflow-item-rest span {
+  color: var(--mut) !important;
+}
+
+.rc-overflow-item-rest,
+.rc-overflow-item-rest button {
+  font-size: 12.5px;
+  font-weight: 600;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 6px 12px;
+}
+
+.rc-overflow-item-rest:hover,
+.rc-overflow-item-rest button:hover {
+  background: var(--soft);
+  color: var(--pri) !important;
+  border-color: var(--pri);
+}
+
+/* Popover behind "n more" matches the card system */
+[data-testid="stPopoverContent"],
+[data-testid="stPopoverContent"] [role="menu"],
+[data-testid="stPopoverContent"] a,
+[data-testid="stPopoverContent"] button {
+  background: var(--card);
+  color: var(--fg) !important;
+  border-color: var(--line);
+}
+
+[data-testid="stPopoverContent"] a:hover,
+[data-testid="stPopoverContent"] button:hover {
+  background: var(--soft);
+  color: var(--pri) !important;
+}
+
+/* Deploy is host chrome, not part of the product */
+[data-testid="stAppDeployButton"] {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   Buttons — gradient primary, card-style secondary, ghost tertiary
+   -------------------------------------------------------------------------- */
+button[data-testid="stBaseButton-primary"],
+button[data-testid="stBaseButton-primaryFormSubmit"] {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--pri), var(--pri-2)) !important;
+  color: var(--on) !important;
+  border: 0 !important;
+  border-radius: 8px;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 8px 18px;
+  box-shadow: var(--btn-shadow);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+button[data-testid="stBaseButton-primary"]:hover,
+button[data-testid="stBaseButton-primaryFormSubmit"]:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--btn-shadow-hi);
+}
+
+button[data-testid="stBaseButton-primary"]:active,
+button[data-testid="stBaseButton-primaryFormSubmit"]:active {
+  transform: scale(0.96);
+}
+
+/* shine sweep on hover */
+button[data-testid="stBaseButton-primary"]::after,
+button[data-testid="stBaseButton-primaryFormSubmit"]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  left: -60%;
+  background: linear-gradient(90deg, transparent, #ffffff55, transparent);
+  transform: skewX(-20deg);
+  transition: left 0.5s;
+  pointer-events: none;
+}
+
+button[data-testid="stBaseButton-primary"]:hover::after,
+button[data-testid="stBaseButton-primaryFormSubmit"]:hover::after {
+  left: 130%;
+}
+
+button[data-testid="stBaseButton-secondary"] {
+  background: var(--card) !important;
+  color: var(--pri) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 8px;
+  font-weight: 700;
+  min-height: 44px;
+  box-shadow: 0 2px 6px #0000004d;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+button[data-testid="stBaseButton-secondary"]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px #00000066;
+}
+
+button[data-testid="stBaseButton-secondary"]:active {
+  transform: scale(0.96);
+}
+
+button[data-testid="stBaseButton-tertiary"] {
+  background: transparent !important;
+  color: var(--pri) !important;
+  border: 0 !important;
+  font-weight: 600;
+}
+
+/* Page links behave like secondary buttons */
+a[data-testid="stPageLink"],
+[data-testid="stPageLink"] a {
+  background: var(--card);
+  color: var(--pri);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-weight: 700;
+  box-shadow: 0 2px 6px #0000004d;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+a[data-testid="stPageLink"]:hover,
+[data-testid="stPageLink"] a:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px #00000066;
+}
+
+/* --------------------------------------------------------------------------
+   Forms
+   -------------------------------------------------------------------------- */
+.stApp [data-testid="stTextInput"] input,
+.stApp [data-testid="stTextArea"] textarea,
+.stApp [data-baseweb="input"] input,
+.stApp [data-testid="stNumberInput"] input {
+  background: var(--card);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  min-height: 44px;
+}
+
+.stApp [data-testid="stTextArea"] textarea {
+  line-height: 1.55;
+}
+
+.stApp [data-baseweb="input"] input::placeholder,
+.stApp textarea::placeholder,
+.stApp input::placeholder {
+  color: var(--mut);
+  opacity: 0.75;
+}
+
+.stApp [data-baseweb="select"] > div {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  color: var(--fg);
+}
+
+.stApp [data-baseweb="select"] [data-baseweb="single-select__clear-icon"],
+.stApp [data-baseweb="select"] svg {
+  color: var(--mut);
+}
+
+.stApp [data-baseweb="menu"] {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+
+.stApp [data-baseweb="menu"] li:hover,
+.stApp [data-baseweb="menu"] li[aria-selected="true"] {
+  background: var(--soft);
+  color: var(--pri);
+}
+
+.stApp [data-baseweb="tag"] {
+  background: var(--soft);
+  color: var(--pri);
+  border-radius: 99px;
+  font-weight: 600;
+}
+
+/* Quiz options read as bordered choices (reference `.opt`) */
+[data-testid="stRadio"] label,
+[data-testid="stRadio"] [role="radio"] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 10px 12px;
+  margin: 6px 0;
+  background: var(--card);
+  color: var(--fg);
+  font-weight: 400;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+[data-testid="stRadio"] label:hover,
+[data-testid="stRadio"] [role="radio"]:hover {
+  border-color: var(--pri);
+  background: var(--soft);
+}
+
+[data-testid="stRadio"] label:has(input:checked),
+[data-testid="stRadio"] [role="radio"][aria-checked="true"] {
+  border-color: var(--pri);
+  background: var(--soft);
+  font-weight: 600;
+}
+
+[data-testid="stRadio"] input[type="radio"] {
+  accent-color: var(--pri);
+}
+
+/* Forms sit in a card (reference wraps every form in `.card`) */
+.stApp [data-testid="stForm"] {
+  background: var(--grad);
+  border: 1px solid #23263f;
+  border-radius: var(--r-lg);
+  padding: 18px 20px;
+  box-shadow: none;
+}
+
+/* File uploader */
+[data-testid="stFileUploader"] section {
+  background: var(--grad);
+  border: 1.5px dashed #333a58;
+  border-radius: var(--r-card);
+}
+
+/* --------------------------------------------------------------------------
+   Cards and containers
+   Bordered containers (st.container(border=True)) render as stVerticalBlock
+   carrying emotion cache class 1bsr826 in streamlit 1.53 (verified in the
+   browser); plain layout blocks use a different cache class and stay bare.
+   -------------------------------------------------------------------------- */
+.stApp [data-testid="stVerticalBlock"][class*="st-emotion-cache-1bsr826"] {
+  background: var(--grad);
+  border-color: #23263f;
+  box-shadow: none;
+}
+
+/* only a linked card lifts - the pointer answers where a click goes */
+.stHorizontalBlock
+  [data-testid="stVerticalBlock"][class*="st-emotion-cache-1bsr826"]:has(
+    .stPageLink
+  ):hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px #00000066;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.sm-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+  color: var(--pri);
+}
+
+.sm-card-head h4 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sm-card-head svg {
+  flex: none;
+  color: var(--pri);
+}
+
+.sm-card-head .sm-pill {
+  margin-left: auto;
+}
+
+/* --------------------------------------------------------------------------
+   Page header, sections, pills, citations, empty states
+   -------------------------------------------------------------------------- */
+.sm-eyebrow {
+  display: inline-block;
+  color: var(--pri);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.sm-head h1 {
+  font-size: clamp(26px, 4vw, 36px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin: 0 0 6px;
+  text-wrap: balance;
+}
+
+.sm-sub {
+  color: var(--mut);
+  margin: 0;
+  max-width: 72ch;
+}
+
+.sm-rule {
+  height: 1px;
+  background: var(--line);
+  margin: 20px 0 28px;
+}
+
+.sm-section h2 {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  margin: 0 0 4px;
+}
+
+.sm-section .sm-sub {
+  font-size: 14.5px;
+}
+
+.sm-pill {
+  display: inline-block;
+  background: var(--soft);
+  color: var(--mut);
+  border-radius: 99px;
+  padding: 2px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sm-pill--ok {
+  background: color-mix(in srgb, var(--ok) 14%, var(--card));
+  color: var(--ok);
+}
+
+.sm-pill--wait {
+  background: var(--soft);
+  color: var(--pri);
+}
+
+.sm-pill--bad {
+  background: color-mix(in srgb, var(--bad) 14%, var(--card));
+  color: var(--bad);
+}
+
+/* Citations are tags: soft pill, blue ink */
+.sm-cites {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.sm-cites-label {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+
+.sm-cite {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--soft);
+  color: var(--pri);
+  border-radius: 99px;
+  padding: 3px 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.sm-cite b {
+  font-weight: 800;
+}
+
+.sm-cite svg {
+  width: 14px;
+  height: 14px;
+}
+
+.sm-cite.is-gone {
+  background: color-mix(in srgb, var(--bad) 16%, var(--card));
+  color: var(--bad);
+}
+
+.sm-empty {
+  background: var(--grad);
+  border: 1px solid #23263f;
+  border-radius: var(--r-lg);
+  padding: 44px 28px;
+  text-align: center;
+  box-shadow: var(--card-shadow);
+}
+
+.sm-empty-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--soft);
+  color: var(--pri);
+  display: grid;
+  place-items: center;
+  margin: 0 auto 16px;
+}
+
+.sm-empty h4 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.sm-empty p {
+  margin: 0 auto;
+  color: var(--mut);
+  max-width: 54ch;
+}
+
+/* --------------------------------------------------------------------------
+   Steps, checks, footer
+   -------------------------------------------------------------------------- */
+.sm-steps {
+  list-style: none;
+  counter-reset: smstep;
+  margin: 0;
+  padding: 0;
+}
+
+.sm-steps li {
+  counter-increment: smstep;
+  position: relative;
+  padding: 12px 14px 12px 54px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--card);
+  margin-bottom: 10px;
+  font-weight: 500;
+}
+
+.sm-steps li::before {
+  content: counter(smstep, decimal-leading-zero);
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--pri);
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.sm-checks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sm-checks li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--card);
+  margin-bottom: 10px;
+  font-weight: 500;
+}
+
+.sm-box {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  color: transparent;
+}
+
+.sm-checks li.is-done .sm-box {
+  background: var(--pri);
+  border-color: var(--pri);
+  color: #ffffff;
+}
+
+.sm-checks li.is-done {
+  border-color: var(--pri);
+}
+
+.sm-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  margin-top: 56px;
+  padding-top: 20px;
+  color: var(--mut);
+  font-size: 14px;
+}
+
+/* Inner pages close with the same footer Home carries (Home renders its
+   own .sm-foot, so the pseudo-footer is suppressed there). */
+.stMainBlockContainer.block-container::after {
+  content: "AI StudyMate — learn from your own material.  ·  Specification: PRD/TRD v1.0";
+  display: block;
+  border-top: 1px solid var(--line);
+  margin-top: 56px;
+  padding-top: 20px;
+  color: var(--mut);
+  font-size: 14px;
+  text-align: center;
+}
+
+body:has(.sm-land-hero) .stMainBlockContainer.block-container::after {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   Streamlit widgets
+   -------------------------------------------------------------------------- */
+.stApp [data-testid="stMetricValue"] {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--pri);
+}
+
+.stApp [data-testid="stMetricLabel"] {
+  color: var(--mut);
+  font-weight: 500;
+}
+
+.stApp [data-testid="stAlert"] {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  color: var(--fg);
+}
+
+.stApp [data-testid="stAlert"][data-kind="success"] {
+  background: color-mix(in srgb, var(--ok) 14%, var(--card));
+  border-color: color-mix(in srgb, var(--ok) 38%, transparent);
+}
+
+.stApp [data-testid="stAlert"][data-kind="warning"] {
+  background: color-mix(in srgb, #f79009 14%, var(--card));
+  border-color: color-mix(in srgb, #f79009 38%, transparent);
+}
+
+.stApp [data-testid="stAlert"][data-kind="error"] {
+  background: color-mix(in srgb, var(--bad) 14%, var(--card));
+  border-color: color-mix(in srgb, var(--bad) 38%, transparent);
+}
+
+.stApp [data-testid="stAlert"] p {
+  color: inherit;
+}
+
+.stApp [data-testid="stSpinner"] {
+  color: var(--pri);
+  font-weight: 600;
+}
+
+.stApp [data-testid="stExpander"],
+.stApp [data-testid="stExpander"] details {
+  background: var(--grad);
+  border: 1px solid #23263f;
+  border-radius: var(--r-card);
+}
+
+.stApp [data-testid="stExpander"] summary {
+  font-weight: 700;
+  color: var(--fg);
+}
+
+.stApp [data-testid="stDivider"] hr {
+  border-color: var(--line);
+  opacity: 1;
+}
+
+.stApp [data-testid="stChatMessage"] {
+  background: var(--grad);
+  border: 1px solid #23263f;
+  border-radius: var(--r-card);
+  padding: 14px 18px;
+}
+
+.stApp [role="progressbar"] {
+  background: var(--soft);
+}
+
+.stApp [role="progressbar"] > div {
+  background: var(--pri) !important;
+}
+
+.stApp [data-testid="stDataFrame"] {
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  overflow: hidden;
+}
+
+.stApp table.dataframe th {
+  background: var(--soft) !important;
+  color: var(--fg) !important;
+  font-weight: 700;
+  border-color: var(--line) !important;
+}
+
+.stApp table.dataframe td {
+  color: var(--fg);
+  border-color: var(--line) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Landing components (Home) — global palette, page-local markup
+   -------------------------------------------------------------------------- */
+/* Landing hero */
+.sm-land-hero {
+  position: relative;
+  z-index: 1;
+  padding: clamp(40px, 6vw, 84px) 0 clamp(24px, 4vw, 48px);
+}
+
+.sm-tag {
+  display: inline-block;
+  background: var(--soft);
+  color: var(--pri);
+  border-radius: 99px;
+  padding: 5px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 18px;
+}
+
+[data-testid="stMarkdownContainer"] .sm-big {
+  font-size: clamp(38px, 6vw, 84px);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  font-weight: 800;
+  margin: 16px 0;
+  color: var(--fg);
+  text-wrap: balance;
+}
+
+.sm-big .w {
+  display: inline-block;
+  margin-right: 0.26em;
+  animation: sm-word 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 0.09s);
+}
+
+.sm-big .w:last-child {
+  background: linear-gradient(90deg, var(--pri), var(--hl));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes sm-word {
+  from {
+    opacity: 0;
+    transform: translateY(60%) rotate(4deg);
+  }
+}
+
+.sm-lead {
+  font-size: clamp(17px, 2vw, 22px);
+  line-height: 1.55;
+  color: var(--mut);
+  max-width: 640px;
+  margin: 0 0 28px;
+}
+
+/* Marquee divider */
+.sm-mq {
+  overflow: hidden;
+  border-block: 1px solid var(--line);
+  padding: 18px 0;
+  white-space: nowrap;
+  margin: 8px 0 36px;
+  position: relative;
+  z-index: 1;
+}
+
+.sm-mq > div {
+  display: inline-block;
+  animation: sm-marquee 40s linear infinite;
+}
+
+.sm-mq span {
+  font-size: clamp(20px, 3vw, 32px);
+  font-weight: 800;
+  color: var(--mut);
+  margin: 0 28px;
+}
+
+.sm-mq span::after {
+  content: " \2726";
+  color: var(--pri);
+}
+
+@keyframes sm-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Workspace band — flowing gradient hero */
+.sm-band {
+  position: relative;
+  z-index: 1;
+  background: linear-gradient(120deg, #0f172a, #1e3a8a, #4338ca, #0f172a);
+  background-size: 300% 100%;
+  animation: sm-flow 14s ease infinite alternate;
+  color: #ffffff;
+  border-radius: 20px;
+  padding: clamp(24px, 5vw, 44px);
+  margin-bottom: 16px;
+}
+
+.sm-band h2 {
+  color: #ffffff;
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0 0 8px;
+}
+
+.sm-band p {
+  color: #dbe4ff;
+  margin: 0;
+  max-width: 60ch;
+}
+
+@keyframes sm-flow {
+  to {
+    background-position: 100% 0;
+  }
+}
+
+/* Stats rise in with the reference stagger */
+[data-testid="stColumn"] [data-testid="stMetric"] {
+  animation: sm-rise 0.45s both;
+}
+
+[data-testid="stColumn"]:nth-child(2) [data-testid="stMetric"] {
+  animation-delay: 0.06s;
+}
+
+[data-testid="stColumn"]:nth-child(3) [data-testid="stMetric"] {
+  animation-delay: 0.12s;
+}
+
+[data-testid="stColumn"]:nth-child(4) [data-testid="stMetric"] {
+  animation-delay: 0.18s;
+}
+
+@keyframes sm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* Landing CTA */
+.sm-cta {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: clamp(56px, 9vw, 110px) 0 24px;
+}
+
+[data-testid="stMarkdownContainer"] .sm-cta .sm-big {
+  font-size: clamp(36px, 7vw, 84px);
+  margin-bottom: 24px;
+}
+
+/* --------------------------------------------------------------------------
+   Flashcards page — card faces from the reference flip design
+   -------------------------------------------------------------------------- */
+.sm-card-front {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--fg);
+}
+
+.sm-card-back {
+  margin-top: 12px;
+  padding: 16px 18px;
+  background: var(--soft);
+  border: 2px solid var(--pri);
+  border-radius: var(--r-lg);
+  color: var(--fg);
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+/* --------------------------------------------------------------------------
+   Reduced motion
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,21 @@
+# AI StudyMate - Streamlit configuration (PRD section 8)
+#
+# Palette from the design system in assets/styles.css: deep navy ground,
+# violet action, gradient cards — the same look on every page.
+# Type: Plus Jakarta Sans (loaded from assets/styles.css).
+
+[theme]
+base = "dark"
+primaryColor = "#9a8cff"
+backgroundColor = "#07080f"
+secondaryBackgroundColor = "#10121f"
+textColor = "#f2f3fb"
+font = "sans serif"
+
+[server]
+headless = true
+enableXsrfProtection = true
+maxUploadSize = 20
+
+[browser]
+gatherUsageStats = false
