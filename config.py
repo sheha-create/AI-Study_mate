@@ -10,7 +10,12 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
-from dotenv import load_dotenv
+try:  # optional: cloud deployments have no .env file (secrets come from st.secrets)
+    from dotenv import load_dotenv
+except ImportError:  # pragma: no cover - only when python-dotenv is absent
+
+    def load_dotenv(*_args, **_kwargs) -> bool:  # type: ignore[misc]
+        return False
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 
