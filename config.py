@@ -48,6 +48,22 @@ def _path_env(name: str, default: Path) -> Path:
     return path
 
 
+def _secret(name: str) -> str:
+    """Read a value from Streamlit secrets (cloud deployment), empty if absent.
+
+    Streamlit Community Cloud injects secrets as .streamlit/secrets.toml on the
+    host, not as environment variables - so fall back to st.secrets when the
+    environment (local .env) has nothing. Never raises.
+    """
+    try:
+        import streamlit as st
+
+        value = st.secrets.get(name, "")
+        return str(value).strip()
+    except Exception:  # noqa: BLE001 - no secrets file locally, or not in a runtime
+        return ""
+
+
 @dataclass(frozen=True)
 class Settings:
     """Immutable application settings."""
@@ -112,7 +128,7 @@ class Settings:
     @classmethod
     def from_env(cls) -> "Settings":
         return cls(
-            gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
+            gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip() or _secret("GEMINI_API_KEY"),
             llm_model=os.getenv("LLM_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash",
             temperature_qa=_float_env("TEMPERATURE_QA", 0.2),
             temperature_quiz=_float_env("TEMPERATURE_QUIZ", 0.3),
