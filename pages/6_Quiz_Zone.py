@@ -93,14 +93,6 @@ if active:
         "results are saved to My Progress"
     )
 
-    # Resolve citation chunk IDs once for the whole quiz.
-    all_source_ids = sorted(
-        {sid for q in active["questions"] for sid in (q.get("sources") or [])}
-    )
-    citation_map = {
-        c.chunk_id: c for c in resolve_citations(all_source_ids, workspace_id, active["topic"], scope)
-    }
-
     with st.form("quiz_form"):
         for question in active["questions"]:
             with st.container(border=True):
@@ -138,11 +130,15 @@ if active:
             q["question_id"]: (st.session_state.get(f"ans_{q['question_id']}") or "")
             for q in active["questions"]
         }
-        # Map radio labels back to option indices for MCQ grading.
+        # Map radio labels ("A. ...") back to 0-based option indices for MCQ grading.
+        letters = ["A", "B", "C", "D"]
         for question in active["questions"]:
             if question["question_type"] == constants.QUESTION_TYPE_MCQ:
                 raw = answers[question["question_id"]]
-                answers[question["question_id"]] = str(raw.split(".", 1)[0]) if raw else ""
+                letter = str(raw.split(".", 1)[0]).strip().upper() if raw else ""
+                answers[question["question_id"]] = (
+                    str(letters.index(letter)) if letter in letters else ""
+                )
         try:
             with st.spinner("Grading your answers…"):
                 result = service.evaluate_quiz(workspace_id, active["quiz_id"], answers)

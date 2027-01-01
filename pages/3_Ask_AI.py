@@ -38,6 +38,8 @@ if not documents:
 
 if "chat_history" not in st.session_state:
     st.session_state.chat_history = []
+if "prefill_question" in st.session_state:
+    st.session_state["ask_question"] = st.session_state.pop("prefill_question")
 
 # --------------------------------------------------------------------------
 # Example questions (click to prefill)
@@ -52,7 +54,7 @@ samples = [
 ]
 for column, sample in zip(sample_columns, samples):
     if column.button(sample, key=f"sample_{sample}", use_container_width=True):
-        st.session_state["ask_question"] = sample
+        st.session_state["prefill_question"] = sample
         st.rerun()
 
 scope = document_scope_selector(workspace_id)
@@ -75,6 +77,7 @@ if submitted and question and question.strip():
             result = get_rag_service().answer_question(
                 question.strip(), workspace_id, document_ids=scope
             )
+        st.session_state["has_asked_question"] = True
         st.session_state.chat_history.append(
             {
                 "question": question.strip(),

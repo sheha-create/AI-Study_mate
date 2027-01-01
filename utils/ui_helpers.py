@@ -224,40 +224,62 @@ def document_scope_selector(workspace_id: str) -> list[str] | None:
 def resolve_citations(
     source_ids: list[str],
     workspace_id: str,
-    topic: str,
+    topic: str = "",
     document_ids: list[str] | None = None,
 ) -> list:
-    """Resolve chunk IDs from an explanation/summary to file + page labels."""
+    """Resolve chunk IDs from stored quiz/flashcard/explanation metadata."""
     if not source_ids:
         return []
+    import re
+    from services.citation_validator import ResolvedSource  # noqa: PLC0415
+
+    unique_ids = list(dict.fromkeys(sid for sid in source_ids if sid))
+    by_id: dict[str, dict] = {}
     try:
-        from services.retriever import get_retriever  # local import: avoids cycles
+        from services.vector_store import get_vector_store  # local import: avoids cycles
 
-        passages = get_retriever().retrieve(
-            topic, workspace_id, document_ids=document_ids, top_k=8
-        )
-        by_id = {p.chunk_id: p for p in passages}
-        from services.citation_validator import ResolvedSource  # noqa: PLC0415
-
-        return [
-            ResolvedSource(chunk_id=sid, file_name=by_id[sid].file_name, page_number=by_id[sid].page_number)
-            for sid in source_ids
-            if sid in by_id
-        ]
+        rows = get_vector_store().get_by_ids(unique_ids, workspace_id)
+        by_id = {row["chunk_id"]: row for row in rows}
     except Exception:  # pragma: no cover - citations are best effort in the UI
-        logger.warning("Could not resolve citation ids", exc_info=True)
-        return []
+        logger.warning("Could not resolve citation ids from vector store", exc_info=True)
+
+    resolved: list[ResolvedSource] = []
+    for sid in unique_ids:
+        row = by_id.get(sid)
+        if row is not None and row.get("file_name"):
+            resolved.append(
+                ResolvedSource(
+                    chunk_id=sid,
+                    file_name=row["file_name"],
+                    page_number=int(row.get("page_number") or 1),
+                )
+            )
+            continue
+        # Fallback for deleted documents: preserve page reference from chunk_id
+        # (e.g. doc001_page12_chunk03) so historical citations remain visible.
+        match = re.search(r"_page(\d+)_chunk", sid)
+        page_num = int(match.group(1)) if match else 1
+        resolved.append(
+            ResolvedSource(
+                chunk_id=sid,
+                file_name="Deleted document",
+                page_number=page_num,
+            )
+        )
+    return resolved
 
 
 def render_citations(sources, documents: list[dict] | None = None) -> None:
     """Show resolved citations as chips; badge deleted sources (FR-05)."""
     if not sources:
         return
-    known_names = {d["file_name"] for d in (documents or [])}
+    known_names = {d["file_name"] for d in documents} if documents is not None else set()
     chips: list[str] = []
     for source in sources:
         file_name = html_lib.escape(str(source.file_name))
-        gone = bool(known_names) and source.file_name not in known_names
+        gone = source.file_name == "Deleted document" or (
+            documents is not None and source.file_name not in known_names
+        )
         if gone:
             file_name += f" ({html_lib.escape(constants.SOURCE_DELETED_LABEL)})"
         cls = "sm-cite is-gone" if gone else "sm-cite"

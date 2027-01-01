@@ -21,6 +21,14 @@ page_header(
 settings = get_settings()
 workspace_id = get_workspace_id()
 
+for kind, message in st.session_state.pop("doc_feedback", []):
+    if kind == "success":
+        st.success(message)
+    elif kind == "warning":
+        st.warning(message)
+    else:
+        st.error(message)
+
 # --------------------------------------------------------------------------
 # Upload
 # --------------------------------------------------------------------------
@@ -32,6 +40,7 @@ uploaded_files = st.file_uploader(
 )
 
 if uploaded_files and st.button("Process uploads", type="primary"):
+    feedback: list[tuple[str, str]] = []
     for uploaded in uploaded_files:
         data = uploaded.getvalue()
         bar = st.progress(0.0, text=f"Starting {uploaded.name}…")
@@ -45,22 +54,26 @@ if uploaded_files and st.button("Process uploads", type="primary"):
                 ),
             )
             bar.progress(1.0, text=f"{record.file_name}: done")
-            st.success(
-                f"**{record.file_name}** indexed — {record.total_pages} page(s), "
-                "ready for questions."
+            feedback.append(
+                (
+                    "success",
+                    f"**{record.file_name}** indexed — {record.total_pages} page(s), "
+                    "ready for questions.",
+                )
             )
         except ValidationError as exc:
             bar.progress(1.0, text="Stopped")
             if exc.user_message == constants.ERROR_MESSAGES["duplicate"]:
-                st.warning(f"**{uploaded.name}**: {exc.user_message}")
+                feedback.append(("warning", f"**{uploaded.name}**: {exc.user_message}"))
             else:
-                st.error(f"**{uploaded.name}**: {exc.user_message}")
+                feedback.append(("error", f"**{uploaded.name}**: {exc.user_message}"))
         except StudyMateError as exc:
             bar.progress(1.0, text="Failed")
-            st.error(f"**{uploaded.name}**: {exc.user_message}")
+            feedback.append(("error", f"**{uploaded.name}**: {exc.user_message}"))
         except Exception:  # pragma: no cover - safety net
             bar.progress(1.0, text="Failed")
-            st.error(f"**{uploaded.name}**: {constants.ERROR_MESSAGES['db_failure']}")
+            feedback.append(("error", f"**{uploaded.name}**: {constants.ERROR_MESSAGES['db_failure']}"))
+    st.session_state["doc_feedback"] = feedback
     st.rerun()
 
 st.write("")
@@ -124,7 +137,9 @@ for document in documents:
                             leftover.unlink()
                         except OSError:
                             pass
-                    st.success(f"Deleted {document['file_name']}.")
+                    st.session_state["doc_feedback"] = [
+                        ("success", f"Deleted **{document['file_name']}**.")
+                    ]
                     st.rerun()
                 except StudyMateError as exc:
                     st.error(exc.user_message)

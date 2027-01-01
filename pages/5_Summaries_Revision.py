@@ -101,6 +101,12 @@ if result and result["topic"] == topic.strip():
         lines += ["## Definitions"] + [f"- **{d.term}**: {d.meaning}" for d in payload.definitions] + [""]
     if payload.revision_points:
         lines += ["## Revision points"] + [f"- {p}" for p in payload.revision_points] + [""]
+    if payload.examples:
+        lines += ["## Examples"]
+        for ex in payload.examples:
+            tag = "Illustrative example" if ex.illustrative else "From document"
+            lines.append(f"- **{ex.title}** *({tag})*: {ex.description}")
+        lines.append("")
     if citations:
         lines += [
             "## Sources",

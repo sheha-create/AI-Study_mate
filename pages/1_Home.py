@@ -40,7 +40,7 @@ question_columns = st.columns(3, gap="medium")
 for index, (column, question) in enumerate(zip(question_columns, landing_questions)):
     with column:
         if st.button(question, key=f"home_ask_{index}", use_container_width=True):
-            st.session_state["ask_question"] = question
+            st.session_state["prefill_question"] = question
             st.switch_page("pages/3_Ask_AI.py")
 
 # --------------------------------------------------------------------------
@@ -119,7 +119,10 @@ with right:
     )
     checks = [
         ("Index your first PDF", len(indexed) > 0),
-        ("Ask your first question", False),
+        (
+            "Ask your first question",
+            bool(st.session_state.get("has_asked_question") or st.session_state.get("chat_history")),
+        ),
         ("Take your first quiz", len(attempts) > 0),
         ("Review your progress", len(attempts) > 0),
     ]

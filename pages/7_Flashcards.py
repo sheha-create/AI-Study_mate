@@ -29,8 +29,7 @@ documents = get_indexed_documents(workspace_id)
 if not documents:
     empty_state(
         "No cards to revise yet",
-        "Upload and process a PDF on My Documents first, then generate a deck "
-        "from it above.",
+        "Upload and process a PDF on My Documents first, then return here to generate a deck.",
         icon="upload",
     )
     st.page_link("pages/2_My_Documents.py", label="Go to My Documents")
@@ -69,11 +68,20 @@ if not cards:
     st.stop()
 
 topic_names = sorted({(c.get("topic_name") or "General") for c in cards})
-filter_topic = st.selectbox("Filter by topic", ["All topics"] + topic_names)
+filter_col, reveal_col, hide_col = st.columns([4, 1, 1])
+filter_topic = filter_col.selectbox("Filter by topic", ["All topics"] + topic_names)
 visible = [
     c for c in cards
     if filter_topic == "All topics" or (c.get("topic_name") or "General") == filter_topic
 ]
+if reveal_col.button("Reveal all", key="reveal_all_cards", use_container_width=True):
+    for c in visible:
+        st.session_state[f"reveal_{c['flashcard_id']}"] = True
+    st.rerun()
+if hide_col.button("Hide all", key="hide_all_cards", use_container_width=True):
+    for c in visible:
+        st.session_state[f"reveal_{c['flashcard_id']}"] = False
+    st.rerun()
 
 for card in visible:
     card_id = card["flashcard_id"]
@@ -109,6 +117,7 @@ for card in visible:
             if st.button("Delete card", key=f"del_{card_id}"):
                 try:
                     service.delete_card(workspace_id, card_id)
+                    st.session_state.pop(reveal_key, None)
                     st.rerun()
                 except StudyMateError as exc:
                     st.error(exc.user_message)
